@@ -9,6 +9,7 @@ public class OrderResponse {
 
     private Long id;
     private String orderCode;
+    private String customerId;
     private String customerName;
     private String customerPhone;
     private String deliveryAddress;
@@ -21,6 +22,7 @@ public class OrderResponse {
         OrderResponse response = new OrderResponse();
         response.id = order.getId();
         response.orderCode = order.getOrderCode();
+        response.customerId = order.getCustomerId();
         response.customerName = order.getCustomerName();
         response.customerPhone = order.getCustomerPhone();
         response.deliveryAddress = order.getDeliveryAddress();
@@ -37,6 +39,10 @@ public class OrderResponse {
 
     public String getOrderCode() {
         return orderCode;
+    }
+
+    public String getCustomerId() {
+        return customerId;
     }
 
     public String getCustomerName() {

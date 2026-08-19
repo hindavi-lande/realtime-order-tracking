@@ -8,6 +8,7 @@ import com.synth.ordertracking.enums.OrderStatus;
 import com.synth.ordertracking.repository.OrderRepository;
 import com.synth.ordertracking.repository.OrderStatusHistoryRepository;
 import com.synth.ordertracking.websocket.OrderUpdatePublisher;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,19 +23,23 @@ public class OrderService {
     private final OrderRepository orderRepository;
     private final OrderStatusHistoryRepository historyRepository;
     private final OrderUpdatePublisher publisher;
+    private final ApplicationEventPublisher eventPublisher;
 
     public OrderService(OrderRepository orderRepository,
                          OrderStatusHistoryRepository historyRepository,
-                         OrderUpdatePublisher publisher) {
+                         OrderUpdatePublisher publisher,
+                         ApplicationEventPublisher eventPublisher) {
         this.orderRepository = orderRepository;
         this.historyRepository = historyRepository;
         this.publisher = publisher;
+        this.eventPublisher = eventPublisher;
     }
 
     @Transactional
     public Order createOrder(CreateOrderRequest request) {
         Order order = new Order();
         order.setOrderCode(generateOrderCode());
+        order.setCustomerId(request.getCustomerId());
         order.setCustomerName(request.getCustomerName());
         order.setCustomerPhone(request.getCustomerPhone());
         order.setDeliveryAddress(request.getDeliveryAddress());
@@ -65,9 +70,11 @@ public class OrderService {
         }
 
         Order saved = orderRepository.save(order);
-        historyRepository.save(new OrderStatusHistory(saved.getId(), request.getStatus(), request.getNote()));
+        OrderStatusHistory history = historyRepository.save(new OrderStatusHistory(saved.getId(), request.getStatus(), request.getNote()));
 
         publisher.publish(saved);
+
+        eventPublisher.publishEvent(new OrderStatusChangedEvent(saved.getId(), saved.getOrderCode(), request.getStatus()));
         return saved;
     }
 
@@ -77,5 +84,29 @@ public class OrderService {
             suffix.append(CODE_CHARS.charAt(RANDOM.nextInt(CODE_CHARS.length())));
         }
         return "ORD-" + suffix;
+    }
+
+    public static class OrderStatusChangedEvent {
+        private final Long orderDbId;
+        private final String orderCode;
+        private final OrderStatus newStatus;
+
+        public OrderStatusChangedEvent(Long orderDbId, String orderCode, OrderStatus newStatus) {
+            this.orderDbId = orderDbId;
+            this.orderCode = orderCode;
+            this.newStatus = newStatus;
+        }
+
+        public Long getOrderDbId() {
+            return orderDbId;
+        }
+
+        public String getOrderCode() {
+            return orderCode;
+        }
+
+        public OrderStatus getNewStatus() {
+            return newStatus;
+        }
     }
 }

@@ -5,6 +5,9 @@ import jakarta.validation.constraints.NotBlank;
 public class CreateOrderRequest {
 
     @NotBlank
+    private String customerId;
+
+    @NotBlank
     private String customerName;
 
     @NotBlank
@@ -12,6 +15,14 @@ public class CreateOrderRequest {
 
     @NotBlank
     private String deliveryAddress;
+
+    public String getCustomerId() {
+        return customerId;
+    }
+
+    public void setCustomerId(String customerId) {
+        this.customerId = customerId;
+    }
 
     public String getCustomerName() {
         return customerName;

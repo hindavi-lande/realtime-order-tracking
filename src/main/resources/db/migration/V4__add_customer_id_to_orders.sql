@@ -1,0 +1,5 @@
+ALTER TABLE orders
+    ADD COLUMN customer_id VARCHAR(50) NOT NULL DEFAULT 'UNKNOWN';
+
+ALTER TABLE orders
+    ALTER COLUMN customer_id DROP DEFAULT;

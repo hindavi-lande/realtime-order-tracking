@@ -16,6 +16,9 @@ public class Order {
     @Column(name = "order_code", nullable = false, unique = true, length = 20)
     private String orderCode;
 
+    @Column(name = "customer_id", nullable = false, length = 50)
+    private String customerId;
+
     @Column(name = "customer_name", nullable = false, length = 100)
     private String customerName;
 
@@ -63,6 +66,14 @@ public class Order {
 
     public void setOrderCode(String orderCode) {
         this.orderCode = orderCode;
+    }
+
+    public String getCustomerId() {
+        return customerId;
+    }
+
+    public void setCustomerId(String customerId) {
+        this.customerId = customerId;
     }
 
     public String getCustomerName() {
